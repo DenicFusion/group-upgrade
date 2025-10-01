@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Admin - Update Group</title>
+  <style>
+    body{font-family:Arial, sans-serif;padding:20px}
+    label{display:block;margin-top:10px}
+    input, select{width:100%;padding:8px;margin-top:6px}
+    button{margin-top:12px;padding:10px 16px}
+  </style>
+</head>
+<body>
+  <h2>Admin — Update Group</h2>
+  <form id="adminForm">
+    <label>Group Name <input id="name" /></label>
+    <label>Group Link <input id="link" /></label>
+    <label>Status
+      <select id="status"><option value="open">open</option><option value="full">full</option></select>
+    </label>
+    <label>Members Count <input id="members_count" type="number" /></label>
+    <label>Max Members <input id="max_members" type="number" /></label>
+    <label>Admin Password <input id="adminPassword" type="password" placeholder="your admin password" /></label>
+    <button type="submit">Save</button>
+  </form>
+  <div id="msg" style="margin-top:10px;color:green"></div>
+
+  <script>
+    // prefill form
+    fetch('/api/group')
+      .then(r => r.json())
+      .then(data => {
+        document.getElementById('name').value = data.name || '';
+        document.getElementById('link').value = data.link || '';
+        document.getElementById('status').value = data.status || 'open';
+        document.getElementById('members_count').value = data.members_count || 0;
+        document.getElementById('max_members').value = data.max_members || 50;
+      });
+
+    document.getElementById('adminForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const payload = {
+        name: document.getElementById('name').value,
+        link: document.getElementById('link').value,
+        status: document.getElementById('status').value,
+        members_count: Number(document.getElementById('members_count').value || 0),
+        max_members: Number(document.getElementById('max_members').value || 0)
+      };
+      const pw = document.getElementById('adminPassword').value;
+      fetch('/api/group/update', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-admin-password': pw
+        },
+        body: JSON.stringify(payload)
+      })
+      .then(r => r.json())
+      .then(res => {
+        if (res && res.success) {
+          document.getElementById('msg').textContent = 'Saved ✓';
+          setTimeout(()=>document.getElementById('msg').textContent='',2000);
+        } else {
+          document.getElementById('msg').textContent = JSON.stringify(res);
+        }
+      })
+      .catch(err => document.getElementById('msg').textContent = 'Error: '+err.message);
+    });
+  </script>
+</body>
+</html>
