@@ -2,7 +2,7 @@ const express = require('express');
 const fs = require('fs');
 const path = require('path');
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 10000;
 const DB_FILE = path.join(__dirname, 'db.json');
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'change_me';
 
